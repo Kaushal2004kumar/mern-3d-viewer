@@ -5,15 +5,17 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
+import fs from "node:fs";
 import Setting from "../models/setting.js";
 
 // ==========================================
 // UPLOAD DIRECTORY
 // ==========================================
 
-export const uploadDir = fileURLToPath(
+export const uploadDir = process.env.UPLOAD_DIR || fileURLToPath(
   new URL("../uploads", import.meta.url)
 );
+fs.mkdirSync(uploadDir, { recursive: true });
 
 // ==========================================
 // MULTER CONFIGURATION

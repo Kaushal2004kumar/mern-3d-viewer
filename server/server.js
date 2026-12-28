@@ -12,10 +12,12 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const app = express();
 
-// Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
-}));
+// Allow local development and any explicitly configured deployed frontend origins.
+const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: clientOrigins }));
 
 app.use(express.json());
 
