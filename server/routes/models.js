@@ -28,7 +28,7 @@ const upload = multer({
       cb(
         null,
         randomUUID() +
-          path.extname(file.originalname).toLowerCase()
+        path.extname(file.originalname).toLowerCase()
       );
     },
   }),
