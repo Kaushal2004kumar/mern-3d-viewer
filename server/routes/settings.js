@@ -1,6 +1,6 @@
 
 import { Router } from "express";
-import Setting from "../models/Setting.js";
+import Setting from "../models/setting.js";
 
 const router = Router();
 

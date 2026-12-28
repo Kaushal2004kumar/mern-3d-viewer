@@ -5,7 +5,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
-import Setting from "../models/Setting.js";
+import Setting from "../models/setting.js";
 
 // ==========================================
 // UPLOAD DIRECTORY
