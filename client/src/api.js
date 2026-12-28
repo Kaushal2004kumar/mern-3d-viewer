@@ -1,13 +1,15 @@
 
-export const API = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
-async function request(path, options) {
-  const response = await fetch(API + path, options);
+const API =
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000";
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API}${path}`, options);
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || "Request failed");
+    throw new Error(data.message || `Request failed: ${response.status}`);
   }
 
   return data;
@@ -15,7 +17,9 @@ async function request(path, options) {
 
 const json = (method, body) => ({
   method,
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+  },
   body: JSON.stringify(body),
 });
 
@@ -33,7 +37,9 @@ export const uploadModel = async (file) => {
     throw new Error("Server did not return a file URL");
   }
 
-  return { url: new URL(data.url, API).pathname };
+  return {
+    url: new URL(data.url, API).href,
+  };
 };
 
 // Get saved settings
@@ -52,7 +58,7 @@ export const saveSettings = async (settings) => {
   return data.setting;
 };
 
-// Update settings (backend PATCH route still needs to be added)
+// Update settings
 export const updateSettings = async (id, changes) => {
   const data = await request(
     `/api/models/settings/${id}`,
