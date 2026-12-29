@@ -292,6 +292,7 @@ export default function App() {
   };
 
   // MANUAL RESTORE BUTTON
+
   const restoreSettings = async () => {
     if (!viewer.current) {
       return notify(false, "3D viewer is not ready yet");
@@ -301,7 +302,7 @@ export default function App() {
     setStatus("Restoring saved settings...");
 
     try {
-      // Get the latest settings from MongoDB
+      // Fetch saved settings from MongoDB
       const data = await getSettings();
 
       setSaved(data);
@@ -312,15 +313,10 @@ export default function App() {
         return;
       }
 
-      // Restore selected setting if available.
-      // Otherwise restore the most recently updated setting.
+      // Find selected setting or latest setting
       const item = selectedId
         ? data.find((s) => s._id === selectedId)
-        : [...data].sort(
-          (a, b) =>
-            new Date(b.updatedAt || b.createdAt) -
-            new Date(a.updatedAt || a.createdAt)
-        )[0];
+        : data[0];
 
       if (!item) {
         setStatus("Selected saved setting not found");
@@ -328,7 +324,7 @@ export default function App() {
         return;
       }
 
-      // Restore saved UI settings
+      // Restore background and wireframe
       setSelectedId(item._id);
       setColor(item.backgroundColor);
       setWireframe(item.wireframe);
@@ -336,9 +332,13 @@ export default function App() {
       viewer.current.setBackground(item.backgroundColor);
       viewer.current.setWireframe(item.wireframe);
 
-      // Restore previously uploaded model
+      // Restore uploaded model
       if (item.modelUrl) {
-        await viewer.current.loadModelUrl(API + item.modelUrl);
+        setStatus("Loading saved 3D model...");
+
+        const modelUrl = new URL(item.modelUrl, API).href;
+
+        await viewer.current.loadModelUrl(modelUrl);
 
         setModelUrl(item.modelUrl);
       } else {
@@ -348,10 +348,13 @@ export default function App() {
       setStatus("Saved settings and model restored successfully!");
 
       notify(true, "Settings restored successfully!");
-    } catch (error) {
-      setStatus(`Restore failed: ${error.message}`);
 
+    } catch (error) {
+      console.error("Restore settings error:", error);
+
+      setStatus(`Restore failed: ${error.message}`);
       notify(false, `Restore failed: ${error.message}`);
+
     } finally {
       setBusy(false);
     }
