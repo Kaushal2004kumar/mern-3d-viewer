@@ -1,7 +1,5 @@
 
-export const API =
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000";
+export const API = import.meta.env.VITE_API_URL || "";
 
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, options);
@@ -38,7 +36,7 @@ export const uploadModel = async (file) => {
   }
 
   return {
-    url: new URL(data.url, API).href,
+    url: new URL(data.url, API || window.location.origin).href,
   };
 };
 

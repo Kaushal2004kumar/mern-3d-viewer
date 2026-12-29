@@ -83,6 +83,16 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  // Resolve saved model URLs for local and AWS deployment
+  const resolveModelUrl = (url) => {
+    const normalizedUrl = url.replace(
+      /^http:\/\/localhost:5000/i,
+      window.location.origin
+    );
+
+    return new URL(normalizedUrl, window.location.origin).href;
+  };
+
   // Clear toast automatically
   useEffect(() => {
     if (!toast) return;
@@ -140,7 +150,7 @@ export default function App() {
 
   // Only fetch the saved settings list after page loads
   useEffect(() => {
-    refresh().catch(() => { });
+    refresh().catch(() => {});
   }, []);
 
   // Enable or disable hotspot selection
@@ -277,7 +287,9 @@ export default function App() {
     }
 
     try {
-      await viewer.current.loadModelUrl(API + item.modelUrl);
+      const resolvedUrl = resolveModelUrl(item.modelUrl);
+
+      await viewer.current.loadModelUrl(resolvedUrl);
 
       setModelUrl(item.modelUrl);
       setStatus("Settings and model restored");
@@ -292,7 +304,6 @@ export default function App() {
   };
 
   // MANUAL RESTORE BUTTON
-
   const restoreSettings = async () => {
     if (!viewer.current) {
       return notify(false, "3D viewer is not ready yet");
@@ -336,9 +347,9 @@ export default function App() {
       if (item.modelUrl) {
         setStatus("Loading saved 3D model...");
 
-        const modelUrl = new URL(item.modelUrl, API).href;
+        const resolvedUrl = resolveModelUrl(item.modelUrl);
 
-        await viewer.current.loadModelUrl(modelUrl);
+        await viewer.current.loadModelUrl(resolvedUrl);
 
         setModelUrl(item.modelUrl);
       } else {
@@ -348,13 +359,11 @@ export default function App() {
       setStatus("Saved settings and model restored successfully!");
 
       notify(true, "Settings restored successfully!");
-
     } catch (error) {
       console.error("Restore settings error:", error);
 
       setStatus(`Restore failed: ${error.message}`);
       notify(false, `Restore failed: ${error.message}`);
-
     } finally {
       setBusy(false);
     }
@@ -438,10 +447,7 @@ export default function App() {
         </button>
 
         {/* Manual restore */}
-        <button
-          onClick={restoreSettings}
-          disabled={busy}
-        >
+        <button onClick={restoreSettings} disabled={busy}>
           {busy ? "Restoring..." : "Restore saved settings"}
         </button>
 
